@@ -258,19 +258,34 @@ describe("useZoneOrder activity priority", () => {
     return { settings, snapcast, zones, ...order };
   }
 
-  it("groups playing, muted, then inactive zones, preserving manual order within each block", () => {
+  it("keeps the saved order by default when playback or mute changes", () => {
+    const { settings, snapcast, zones, sortedZones } = setup();
+    const saved = ["muted-a", "idle", "playing-b"];
+    settings.setCustomGroupOrder(saved);
+    const expected = ["muted-a", "idle", "playing-b", "muted-b", "unavailable", "playing-a", "missing"];
+    expect(sortedZones.value.map(z => z.id)).toEqual(expected);
+    zones.value.find(z => z.id === "playing-b")!.muted = true;
+    snapcast.streams.find(s => s.id === "radio")!.status = "kPlaying";
+    expect(sortedZones.value.map(z => z.id)).toEqual(expected);
+  });
+
+  it("groups playing, muted, then inactive zones only when selected", () => {
     const { settings, sortedZones, orderedZonesForFilter } = setup();
     const saved = ["unavailable", "muted-a", "playing-a", "idle", "muted-b", "playing-b", "missing"];
     settings.setCustomGroupOrder([...saved]);
+    settings.zoneSortMode = "playing";
     expect(sortedZones.value.map(z => z.id)).toEqual([
       "playing-a", "playing-b", "muted-a", "muted-b", "unavailable", "idle", "missing",
     ]);
     expect(settings.customGroupOrder).toEqual(saved);
     expect(orderedZonesForFilter.value.map(z => z.id)).toEqual(saved);
+    settings.zoneSortMode = "custom";
+    expect(sortedZones.value.map(z => z.id)).toEqual(saved);
   });
 
   it("keeps alphabetical fallback inside each activity block", () => {
-    const { sortedZones } = setup();
+    const { settings, sortedZones } = setup();
+    settings.zoneSortMode = "playing";
     expect(sortedZones.value.map(z => z.id)).toEqual([
       "playing-b", "playing-a", "muted-b", "muted-a", "idle", "unavailable", "missing",
     ]);
@@ -278,6 +293,7 @@ describe("useZoneOrder activity priority", () => {
 
   it("reacts to mute and server stream changes without rewriting the saved order", () => {
     const { settings, snapcast, zones, sortedZones } = setup();
+    settings.zoneSortMode = "playing";
     const saved = zones.value.map(z => z.id);
     settings.setCustomGroupOrder([...saved]);
     zones.value.find(z => z.id === "playing-b")!.muted = true;
@@ -291,6 +307,7 @@ describe("useZoneOrder activity priority", () => {
 
   it("still excludes hidden and empty zones before prioritizing", () => {
     const { settings, zones, sortedZones } = setup();
+    settings.zoneSortMode = "playing";
     zones.value.forEach(z => { z.clients = [makeClient(`${z.id}-speaker`)]; });
     zones.value.find(z => z.id === "playing-b")!.clients = [];
     settings.setShowEmptyGroups(false);
@@ -299,13 +316,15 @@ describe("useZoneOrder activity priority", () => {
   });
 
   it("keeps temporary browser groups last even when their source is playing", () => {
-    const { zones, sortedZones } = setup();
+    const { settings, zones, sortedZones } = setup();
+    settings.zoneSortMode = "playing";
     zones.value.push({ ...makeZone("browser", "Browser", [makeClient("browser-id", "SnapCtrl")]), stream_id: "music", muted: false });
     expect(sortedZones.value.at(-1)!.id).toBe("browser");
   });
 
   it("seeds manual reordering from the stable management list, not the current activity blocks", () => {
     const { settings, moveInCustomOrder } = setup();
+    settings.zoneSortMode = "playing";
     moveInCustomOrder("playing-a", "muted-b");
     expect(settings.customGroupOrder).toEqual(["idle", "playing-a", "muted-b", "playing-b", "unavailable", "muted-a", "missing"]);
   });

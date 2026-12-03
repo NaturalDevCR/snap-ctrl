@@ -22,6 +22,17 @@ beforeEach(() => {
 });
 
 describe("upgrading from a release with the Classic layout", () => {
+  it("requires opting in to the matrix and persists that permission", async () => {
+    localStorage.setItem("snapcast-auth", JSON.stringify({ permissions: { showGroupFilter: true } }));
+    installPinia();
+    const auth = useAuthStore();
+    expect(auth.canShowAudioMatrix).toBe(false);
+    auth.permissions.showAudioMatrix = true;
+    await nextTick();
+    installPinia();
+    expect(useAuthStore().canShowAudioMatrix).toBe(true);
+  });
+
   it("keeps the existing interface by default and persists the optional Studio choice", async () => {
     localStorage.setItem(
       "snapcast-settings",

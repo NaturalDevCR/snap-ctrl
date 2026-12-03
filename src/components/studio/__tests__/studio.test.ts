@@ -73,6 +73,73 @@ afterEach(() => {
 });
 
 describe("Studio zones and permissions", () => {
+  it("lets the user switch between saved order and playing first", async () => {
+    useSnapcastStore().groups = [
+      group("Kitchen", { stream_id: "radio" }),
+      group("Office"),
+    ];
+    mount(StudioShell, { showingPermissionsSetup: false });
+    const names = () => Array.from(host.querySelectorAll(".st-zone-card h3"), (h) => h.textContent);
+    expect(names()).toEqual(["Kitchen", "Office"]);
+    const sort = host.querySelector<HTMLSelectElement>('select[aria-label="Sort zones"]')!;
+    expect(sort).not.toBeNull();
+    sort.value = "playing";
+    sort.dispatchEvent(new Event("change", { bubbles: true }));
+    await nextTick();
+    expect(names()).toEqual(["Office", "Kitchen"]);
+  });
+
+  it("gates the matrix and routes only visible zones to allowed sources", async () => {
+    const auth = useAuthStore();
+    auth.authEnabled = true;
+    auth.permissions.allowedGroups = ["Kitchen"];
+    auth.permissions.allowedSources = ["radio"];
+    const snapcast = useSnapcastStore();
+    snapcast.groups = [group("Kitchen"), group("Office")];
+    const assign = vi.spyOn(snapcast, "setGroupStream").mockResolvedValue(undefined);
+    const confirmation = useConfirmationStore();
+    mount(StudioShell, { showingPermissionsSetup: false });
+    const matrixButton = () => host.querySelector<HTMLButtonElement>('button[aria-label="Audio matrix"]');
+    expect(matrixButton()).toBeNull();
+    auth.permissions.showAudioMatrix = true;
+    await nextTick();
+    expect(matrixButton()).not.toBeNull();
+    matrixButton()!.click();
+    await nextTick();
+    const matrix = host.querySelector('[aria-label="Audio matrix"]:not(button)')!;
+    expect(matrix.textContent).not.toContain("Office");
+    expect(matrix.textContent).not.toContain("Music");
+    const source = matrix.querySelector<HTMLSelectElement>('select[aria-label="Source for Kitchen"]')!;
+    const pickRadio = () => {
+      source.value = "radio";
+      source.dispatchEvent(new Event("change", { bubbles: true }));
+    };
+
+    pickRadio();
+    expect(confirmation.pending?.params).toEqual({ zone: "Kitchen", source: "Radio" });
+    expect(source.value).toBe("");
+    await nextTick();
+    expect(source.getAttribute("aria-disabled")).toBe("true");
+    confirmation.settle(false);
+    await vi.waitFor(() => expect(source.hasAttribute("aria-disabled")).toBe(false));
+    expect(assign).not.toHaveBeenCalled();
+
+    pickRadio();
+    expect(confirmation.pending).not.toBeNull();
+    confirmation.settle(true);
+    await vi.waitFor(() => expect(assign).toHaveBeenCalledExactlyOnceWith("Kitchen", "radio"));
+    await vi.waitFor(() => expect(source.hasAttribute("aria-disabled")).toBe(false));
+
+    pickRadio();
+    expect(confirmation.pending).not.toBeNull();
+    auth.permissions.showAudioMatrix = false;
+    confirmation.settle(true);
+    await nextTick();
+    expect(assign).toHaveBeenCalledTimes(1);
+    expect(matrixButton()).toBeNull();
+    expect(host.querySelector(".st-zone-card")?.textContent).toContain("Kitchen");
+  });
+
   it("uses the shared visibility, order and browser-zone rules", async () => {
     const snapcast = useSnapcastStore();
     const settings = useSettingsStore();

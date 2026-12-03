@@ -1,5 +1,5 @@
 import { defineStore } from "pinia";
-import { ref, computed } from "vue";
+import { ref, computed, watch } from "vue";
 
 export interface AuthPermissions {
   // Feature permissions
@@ -17,6 +17,7 @@ export interface AuthPermissions {
   showGroupFilter: boolean;
   showCreateGroup: boolean;
   showBrowserPlayer: boolean;
+  showAudioMatrix: boolean;
 
   // Entity permissions (empty arrays = all allowed)
   allowedGroups: string[];
@@ -43,6 +44,7 @@ export const useAuthStore = defineStore(
       showGroupFilter: true,
       showCreateGroup: true,
       showBrowserPlayer: true,
+      showAudioMatrix: false,
       allowedGroups: [],
       allowedSources: [],
       allowedClients: [],
@@ -57,6 +59,17 @@ export const useAuthStore = defineStore(
     );
     const requiresSetup = computed(
       () => authEnabled.value && passcodeHash.value === null
+    );
+    const canShowAudioMatrix = computed(
+      () => permissions.value.showAudioMatrix === true && !isLocked.value,
+    );
+    const audioMatrixOpen = ref(false);
+    watch(
+      canShowAudioMatrix,
+      (allowed) => {
+        if (!allowed) audioMatrixOpen.value = false;
+      },
+      { flush: "sync" },
     );
 
     async function hashPasscode(passcode: string): Promise<string> {
@@ -192,6 +205,7 @@ export const useAuthStore = defineStore(
         showGroupFilter: true,
         showCreateGroup: true,
         showBrowserPlayer: true,
+        showAudioMatrix: false,
         allowedGroups: [],
         allowedSources: [],
         allowedClients: [],
@@ -226,6 +240,8 @@ export const useAuthStore = defineStore(
       isAuthEnabled,
       isAuthenticated,
       requiresSetup,
+      canShowAudioMatrix,
+      audioMatrixOpen,
 
       // Methods
       enableAuthentication,
