@@ -11,6 +11,8 @@ import { getStreamStatus, parsePlayState } from "@/utils/stream-status";
 import { confirmMute } from "@/utils/confirm-mute";
 import ConnectionPanel from "@/components/ConnectionPanel.vue";
 import GroupFilterModal from "@/components/GroupFilterModal.vue";
+import AudioMatrix from "@/components/AudioMatrix.vue";
+import ZoneViewControls from "@/components/ZoneViewControls.vue";
 import StudioZoneCard from "./StudioZoneCard.vue";
 import pkg from "../../../package.json";
 
@@ -46,8 +48,6 @@ const { sortedZones } = useZoneOrder(
     browserPlayerId: computed(() => snapcast.browserPlayerId),
   },
 );
-const groupName = (group: Group) =>
-  getGroupDisplayName(group, snapcast.streams);
 const playing = (group: Group) =>
   parsePlayState(getStreamStatus(snapcast.streams, group.stream_id)) ===
     "playing" && !group.muted;
@@ -59,8 +59,13 @@ const search = computed(() => query.value.trim().toLowerCase());
 const visibleZones = computed(() =>
   sortedZones.value.filter((g) => {
     const speakers = auth.filterAllowedEntities("client", g.clients);
+    const streams = auth.audioMatrixOpen ? snapcast.filteredStreams : snapcast.streams;
+    const name = getGroupDisplayName(
+      auth.audioMatrixOpen ? { ...g, clients: speakers } : g,
+      streams,
+    );
     const matchesSearch =
-      `${groupName(g)} ${getStreamName(snapcast.streams.find((s) => s.id === g.stream_id))} ${speakers.map((c) => c.config.name || c.host.name).join(" ")}`
+      `${name} ${getStreamName(streams.find((s) => s.id === g.stream_id))} ${speakers.map((c) => c.config.name || c.host.name).join(" ")}`
         .toLowerCase()
         .includes(search.value);
     return (
@@ -244,23 +249,26 @@ function clearFilters() {
           </div>
         </div>
         <div class="st-toolbar">
-          <div class="st-segments" :aria-label="t('Filter zones')">
-            <button
-              v-for="item in ['all', 'playing', 'muted'] as const"
-              :key="item"
-              type="button"
-              :class="{ 'st-segment-active': filter === item }"
-              :aria-pressed="filter === item"
-              @click="filter = item"
-            >
-              {{
-                item === "all"
-                  ? t("All zones")
-                  : item === "playing"
-                    ? t("Playing")
-                    : t("Muted")
-              }}<span v-if="item === 'all'">{{ sortedZones.length }}</span>
-            </button>
+          <div class="st-zone-controls">
+            <div class="st-segments" :aria-label="t('Filter zones')">
+              <button
+                v-for="item in ['all', 'playing', 'muted'] as const"
+                :key="item"
+                type="button"
+                :class="{ 'st-segment-active': filter === item }"
+                :aria-pressed="filter === item"
+                @click="filter = item"
+              >
+                {{
+                  item === "all"
+                    ? t("All zones")
+                    : item === "playing"
+                      ? t("Playing")
+                      : t("Muted")
+                }}<span v-if="item === 'all'">{{ sortedZones.length }}</span>
+              </button>
+            </div>
+            <ZoneViewControls />
           </div>
           <div class="st-toolbar-right">
             <label class="st-search"
@@ -316,8 +324,9 @@ function clearFilters() {
             </button>
           </div>
         </div>
+        <AudioMatrix v-if="auth.audioMatrixOpen && auth.canShowAudioMatrix" :zones="visibleZones" />
         <TransitionGroup
-          v-if="visibleZones.length"
+          v-else-if="visibleZones.length"
           name="st-card"
           tag="div"
           class="st-zone-grid"

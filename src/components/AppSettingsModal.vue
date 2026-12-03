@@ -235,6 +235,23 @@ function lockNow() {
 
       <div class="space-y-3">
         <label
+          v-if="!auth.isAuthEnabled"
+          class="flex items-center justify-between p-3 bg-[var(--surface-2)] rounded-lg border border-[var(--border)] cursor-pointer"
+        >
+          <span class="font-medium text-[var(--text-primary)]">{{
+            t("Allow the audio matrix")
+          }}</span>
+          <span class="relative inline-flex items-center">
+            <input
+              v-model="auth.permissions.showAudioMatrix"
+              type="checkbox"
+              class="sr-only"
+            />
+            <span class="app-toggle"></span>
+          </span>
+        </label>
+
+        <label
           class="flex items-center justify-between p-3 bg-[var(--surface-2)] rounded-lg border border-[var(--border)] cursor-pointer"
         >
           <span class="font-medium text-[var(--text-primary)]">{{

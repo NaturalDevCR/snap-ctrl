@@ -238,6 +238,22 @@
                 <div class="app-toggle"></div>
               </div>
             </label>
+
+            <label
+              class="flex items-center justify-between p-3 bg-[var(--surface-2)] rounded-lg border border-[var(--border)] cursor-pointer hover:bg-[var(--surface-3)] transition-colors"
+            >
+              <span class="font-medium text-[var(--text-primary)]">{{
+                t("Allow the audio matrix")
+              }}</span>
+              <div class="relative inline-flex items-center">
+                <input
+                  v-model="localPermissions.showAudioMatrix"
+                  type="checkbox"
+                  class="sr-only"
+                />
+                <div class="app-toggle"></div>
+              </div>
+            </label>
           </div>
         </div>
 

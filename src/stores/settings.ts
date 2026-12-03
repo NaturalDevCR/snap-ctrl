@@ -169,6 +169,7 @@ export const useSettingsStore = defineStore(
 
     // Custom group ordering
     const customGroupOrder = ref<string[]>([]);
+    const zoneSortMode = ref<"custom" | "playing">("custom");
 
     function setCustomGroupOrder(order: string[]) {
       customGroupOrder.value = order;
@@ -246,6 +247,7 @@ export const useSettingsStore = defineStore(
       setHiddenGroups,
       setGroupVolumeLinks,
       customGroupOrder,
+      zoneSortMode,
       setCustomGroupOrder,
       recentHosts,
       addRecentHost,

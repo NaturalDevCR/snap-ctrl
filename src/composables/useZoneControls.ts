@@ -12,8 +12,8 @@ import {
 } from "@/utils/stream-status";
 import { getSourceIcon } from "@/utils/source-style";
 import { averageClientVolume, linkedZoneClients } from "@/utils/zone-volume";
-import { confirmSourceChange } from "@/utils/confirm-source";
 import { confirmMute } from "@/utils/confirm-mute";
+import { useZoneSourceSelection } from "@/composables/useZoneSourceSelection";
 import type { Client, Group } from "@/stores/snapcast";
 
 // A zone's accent reflects its own state, not its source's identity: red
@@ -45,6 +45,7 @@ export function useZoneControls(group: () => Group) {
   const snapcast = useSnapcastStore();
   const settings = useSettingsStore();
   const auth = useAuthStore();
+  const { selectSource: selectZoneSource } = useZoneSourceSelection();
 
   // ---- Permissions ---------------------------------------------------------
   const canAdjustVolume = computed(() =>
@@ -126,33 +127,8 @@ export function useZoneControls(group: () => Group) {
       sources.value.some((s) => s.id !== group().stream_id),
   );
 
-  async function selectSource(streamId: string) {
-    const id = group().id;
-    const targetHost = snapcast.host;
-    if (
-      !canSelectStream.value ||
-      streamId === group().stream_id ||
-      !auth.isEntityAllowed("source", streamId)
-    )
-      return;
-    const source = snapcast.streams.find((s) => s.id === streamId);
-    if (
-      !source ||
-      !(await confirmSourceChange(zoneName.value, getStreamName(source)))
-    )
-      return;
-    const current = snapcast.groups.find((g) => g.id === id);
-    if (
-      !current ||
-      snapcast.host !== targetHost ||
-      !snapcast.streams.some((s) => s.id === streamId) ||
-      current.stream_id === streamId ||
-      !canSelectStream.value ||
-      !auth.isEntityAllowed("group", id) ||
-      !auth.isEntityAllowed("source", streamId)
-    )
-      return;
-    snapcast.setGroupStream(id, streamId);
+  function selectSource(streamId: string) {
+    return selectZoneSource(group(), streamId, zoneName.value);
   }
 
   // ---- Speakers & volume ---------------------------------------------------

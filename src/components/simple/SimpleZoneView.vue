@@ -11,6 +11,8 @@ import { confirmMute } from "@/utils/confirm-mute";
 import SimpleZoneCard from "@/components/simple/SimpleZoneCard.vue";
 import GroupFilterModal from "@/components/GroupFilterModal.vue";
 import Tooltip from "@/components/Tooltip.vue";
+import AudioMatrix from "@/components/AudioMatrix.vue";
+import ZoneViewControls from "@/components/ZoneViewControls.vue";
 import type { Client, Group } from "@/stores/snapcast";
 import "./simple-view.css";
 
@@ -175,6 +177,8 @@ function openManageZonesFromMenu() {
       </div>
 
       <div class="flex items-center gap-2 flex-wrap">
+        <ZoneViewControls />
+
         <button
           v-if="canAdjustVolume && sortedZones.length > 1"
           type="button"
@@ -332,7 +336,9 @@ function openManageZonesFromMenu() {
       </div>
     </div>
 
+    <AudioMatrix v-if="auth.audioMatrixOpen && auth.canShowAudioMatrix" :zones="sortedZones" />
     <TransitionGroup
+      v-else
       tag="div"
       name="zone"
       appear
@@ -350,7 +356,7 @@ function openManageZonesFromMenu() {
     </TransitionGroup>
 
     <div
-      v-if="snapcast.isConnected && sortedZones.length === 0"
+      v-if="snapcast.isConnected && !auth.audioMatrixOpen && sortedZones.length === 0"
       class="flex flex-col items-center justify-center py-16 px-4 text-center rounded-3xl border-2 border-dashed border-[var(--border)] bg-[var(--surface-1)]"
     >
       <div

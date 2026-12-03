@@ -60,9 +60,10 @@ export function useZoneOrder<T extends ZoneLike>(
       if (isBrowserA && !isBrowserB) return 1;
       if (!isBrowserA && isBrowserB) return -1;
 
-      // Live activity groups the cards without rewriting the saved manual order.
-      const activityDifference = activityPriority(a) - activityPriority(b);
-      if (activityDifference !== 0) return activityDifference;
+      if (settings.zoneSortMode === "playing") {
+        const activityDifference = activityPriority(a) - activityPriority(b);
+        if (activityDifference !== 0) return activityDifference;
+      }
 
       const indexA = settings.customGroupOrder.indexOf(a.id);
       const indexB = settings.customGroupOrder.indexOf(b.id);

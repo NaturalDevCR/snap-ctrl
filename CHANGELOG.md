@@ -6,6 +6,12 @@ carries auto-generated notes with the full commit list.
 
 > **Convention**: version bumps and changelog entries go in the same PR. When you tag, you also document.
 
+### v0.12.0
+
+- **Changed**: Classic and Studio use the saved zone order by default. Choose **Playing first** in the Sort zones menu to prioritize active zones for the current session.
+- **Added**: An optional **Audio matrix** in Classic and Studio. The matrix shows source-to-zone connections and lets you change a zone's source by dragging on desktop or using its source selector on any device.
+- **Permissions**: The matrix is disabled by default. Enable **Allow the audio matrix** in Application Settings or in **Change Permissions** when passcode protection is enabled. The matrix uses the existing zone visibility and source selection permissions.
+
 ### v0.11.0
 
 - **Changed**: Studio speaker controls now open in a dedicated dialog instead of expanding inside each zone card. The dialog appears as a bottom sheet on phones and a centered dialog on larger screens, with its own scrolling to keep zone cards compact.
