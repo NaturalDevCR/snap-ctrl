@@ -233,6 +233,7 @@ function drop(event: DragEvent, group: Group, zoneName: string) {
 }
 .matrix-list {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--matrix-gap);
   padding: 0;
   margin: 0;
@@ -317,6 +318,7 @@ function drop(event: DragEvent, group: Group, zoneName: string) {
 }
 .matrix-zone select {
   width: min(48%, 14rem);
+  min-width: 0;
   min-height: 44px;
   padding-inline: 8px;
   border: 1px solid var(--border);

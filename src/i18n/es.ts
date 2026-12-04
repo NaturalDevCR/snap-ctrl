@@ -385,4 +385,24 @@ export default {
   'Play "{source}" in "{zone}"?': "¿Reproducir «{source}» en «{zone}»?",
   "This replaces what is currently playing in this zone.":
     "Esto sustituye lo que se está reproduciendo en esta zona.",
+  "A zone list with controls for one zone at a time.":
+    "Una lista de zonas con controles para una zona a la vez.",
+  "Audio views": "Vistas de audio",
+  "New zone": "Nueva zona",
+  "Search zones…": "Buscar zonas…",
+  "Back to zones": "Volver a las zonas",
+  Listen: "Escuchar",
+  Refresh: "Actualizar",
+  "Adjust each speaker below, or link speakers to control them together.":
+    "Ajusta cada altavoz abajo o vincúlalos para controlarlos juntos.",
+  "Adjust each speaker below.": "Ajusta cada altavoz abajo.",
+  Notes: "Notas",
+  "Notes for {name}": "Notas de {name}",
+  "Add notes for {name}": "Añadir notas a {name}",
+  "Edit notes for {name}": "Editar notas de {name}",
+  "Add note": "Añadir nota",
+  "Edit note": "Editar nota",
+  "Save note": "Guardar nota",
+  "Saved in this browser.": "Se guarda en este navegador.",
+  "Could not save the note in this browser.": "No se pudo guardar la nota en este navegador.",
 } as const;

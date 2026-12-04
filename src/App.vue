@@ -65,6 +65,18 @@
         @player-target="studioPlayerHost = $event"
       />
 
+      <FocusShell
+        v-else-if="settings.interfaceMode === 'focus'"
+        :showing-permissions-setup="showingPermissionsSetup"
+        @settings="openAppSettings"
+        @server-info="showServerInfo = true"
+        @group-settings="openGroupSettings"
+        @create-group="openCreateGroup"
+        @client-details="openClientDetails"
+        @client-settings="openClientSettings"
+        @player-target="focusPlayerHost = $event"
+      />
+
       <template v-else>
         <header
           style="padding-top: env(safe-area-inset-top)"
@@ -240,7 +252,7 @@
         <div
           v-if="snapcast.isConnected && auth.permissions.showBrowserPlayer"
           v-show="
-            !!playerTarget && (settings.interfaceMode === 'studio' || !isMobile)
+            !!playerTarget && (settings.interfaceMode !== 'classic' || !isMobile)
           "
           class="browser-player"
         >
@@ -325,9 +337,13 @@ import UnlockPrompt from "@/components/UnlockPrompt.vue";
 import ServerInfo from "@/components/ServerInfo.vue";
 import pkg from "../package.json";
 import "@/components/studio/studio.css";
+import "@/components/focus/focus.css";
 
 const StudioShell = defineAsyncComponent(
   () => import("@/components/studio/StudioShell.vue"),
+);
+const FocusShell = defineAsyncComponent(
+  () => import("@/components/focus/FocusShell.vue"),
 );
 
 const snapcast = useSnapcastStore();
@@ -335,6 +351,7 @@ const settings = useSettingsStore();
 const auth = useAuthStore();
 const classicPlayerHost = ref<HTMLElement | null>(null);
 const studioPlayerHost = ref<HTMLElement | null>(null);
+const focusPlayerHost = ref<HTMLElement | null>(null);
 watch(
   () => settings.locale,
   (locale) => {
@@ -349,11 +366,11 @@ watch(
   },
   { immediate: true },
 );
-const playerTarget = computed(() =>
-  settings.interfaceMode === "studio"
-    ? studioPlayerHost.value
-    : classicPlayerHost.value,
-);
+const playerTarget = computed(() => {
+  if (settings.interfaceMode === "focus") return focusPlayerHost.value;
+  if (settings.interfaceMode === "studio") return studioPlayerHost.value;
+  return classicPlayerHost.value;
+});
 
 // Also theme teleported dialogs, which live outside the Studio shell.
 watch(
@@ -381,9 +398,9 @@ watch(
     const color =
       settings.interfaceMode === "studio"
         ? palette[settings.theme === "dark" ? 1 : 0]
-        : settings.theme === "dark"
-          ? "#020617"
-          : "#f8fafc";
+        : settings.interfaceMode === "focus"
+          ? settings.theme === "dark" ? "#181a16" : "#f6f5ef"
+          : settings.theme === "dark" ? "#020617" : "#f8fafc";
     document
       .querySelector('meta[name="theme-color"]')
       ?.setAttribute("content", color!);

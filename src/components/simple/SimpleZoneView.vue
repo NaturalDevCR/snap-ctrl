@@ -7,7 +7,7 @@ import { useAuthStore } from "@/stores/auth";
 import { useZoneOrder } from "@/composables/useZoneOrder";
 import { useEscapeToClose } from "@/composables/useEscapeToClose";
 import { getStreamStatus, parsePlayState } from "@/utils/stream-status";
-import { confirmMute } from "@/utils/confirm-mute";
+import { useVisibleZoneMute } from "@/composables/useVisibleZoneMute";
 import SimpleZoneCard from "@/components/simple/SimpleZoneCard.vue";
 import GroupFilterModal from "@/components/GroupFilterModal.vue";
 import Tooltip from "@/components/Tooltip.vue";
@@ -73,9 +73,6 @@ const { sortedZones } = useZoneOrder(
   },
 );
 
-const canAdjustVolume = computed(() =>
-  auth.hasFeaturePermission("canAdjustVolumes"),
-);
 
 function isPlaying(group: Group) {
   return (
@@ -88,9 +85,7 @@ const playingCount = computed(
   () => sortedZones.value.filter((g) => isPlaying(g) && !g.muted).length,
 );
 
-const allMuted = computed(
-  () => sortedZones.value.length > 0 && sortedZones.value.every((g) => g.muted),
-);
+const { canAdjustVolume, allMuted, toggleMuteAll } = useVisibleZoneMute(() => sortedZones.value);
 
 const summary = computed(() => {
   const total = sortedZones.value.length;
@@ -100,25 +95,6 @@ const summary = computed(() => {
   return t("{p0} playing now · {p1}", { p0: playingCount.value, p1: zones });
 });
 
-async function toggleMuteAll() {
-  if (!canAdjustVolume.value) return;
-  const mute = !allMuted.value;
-  const targetHost = snapcast.host;
-  const targetIds = new Set(sortedZones.value.map((g) => g.id));
-  if (
-    mute &&
-    !(await confirmMute("Mute all {count} visible zones?", {
-      count: targetIds.size,
-    }))
-  )
-    return;
-  if (!canAdjustVolume.value || snapcast.host !== targetHost) return;
-  // New or newly visible zones were not part of the confirmed action.
-  for (const group of sortedZones.value) {
-    if (targetIds.has(group.id) && group.muted !== mute)
-      snapcast.setGroupMute(group.id, mute);
-  }
-}
 
 async function refreshStatus() {
   refreshing.value = true;

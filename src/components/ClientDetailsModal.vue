@@ -3,6 +3,7 @@ import { t } from "@/i18n";
 import { computed } from "vue";
 import { formatLastSeen } from "@/utils/last-seen";
 import AppDialog from "@/components/AppDialog.vue";
+import EntityNote from "@/components/EntityNote.vue";
 import type { Client } from "@/stores/snapcast";
 
 const props = defineProps<{
@@ -154,6 +155,14 @@ const lastSeen = computed(() =>
         </div>
       </div>
     </div>
+
+    <EntityNote
+      v-if="props.open && props.client"
+      class="mt-4"
+      entity="client"
+      :entity-id="props.client.id"
+      :name="displayName"
+    />
 
     <template #footer>
       <div class="w-full flex justify-end">

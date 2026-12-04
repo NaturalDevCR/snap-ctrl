@@ -2,7 +2,7 @@
 import { t } from "@/i18n";
 import { ref, watch } from "vue";
 import { useSnapcastStore } from "@/stores/snapcast";
-import { useSettingsStore } from "@/stores/settings";
+import { useSettingsStore, type InterfaceMode } from "@/stores/settings";
 import { useAuthStore } from "@/stores/auth";
 import AppDialog from "@/components/AppDialog.vue";
 import { rangePosition } from "@/utils/volume";
@@ -21,6 +21,11 @@ const emit = defineEmits<{
 const snapcast = useSnapcastStore();
 const settings = useSettingsStore();
 const auth = useAuthStore();
+const interfaces = {
+  classic: { label: "Classic", icon: "mdi-view-grid-outline", description: "The familiar zone card layout." },
+  studio: { label: "Studio", icon: "mdi-waveform", description: "Compact controls for every zone." },
+  focus: { label: "Focus", icon: "mdi-view-list-outline", description: "A zone list with controls for one zone at a time." },
+} satisfies Record<InterfaceMode, { label: string; icon: string; description: string }>;
 
 const hostInput = ref("");
 
@@ -104,9 +109,9 @@ function lockNow() {
         <legend class="mb-2 text-sm font-medium text-[var(--text-secondary)]">
           {{ t("Interface") }}
         </legend>
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid gap-3 sm:grid-cols-3">
           <label
-            v-for="mode in ['classic', 'studio'] as const"
+            v-for="(item, mode) in interfaces"
             :key="mode"
             class="relative cursor-pointer rounded-2xl border p-4 transition-colors"
             :class="
@@ -128,18 +133,14 @@ function lockNow() {
             ></span>
             <span
               class="mdi block mb-2 text-2xl text-blue-500"
-              :class="
-                mode === 'studio' ? 'mdi-waveform' : 'mdi-view-grid-outline'
-              "
+              :class="item.icon"
               aria-hidden="true"
             ></span>
             <span class="block font-semibold capitalize">{{
-              mode === "classic" ? t("Classic") : "Studio"
+              t(item.label)
             }}</span>
             <span class="mt-1 block text-xs text-[var(--text-tertiary)]">{{
-              mode === "studio"
-                ? t("Compact controls for every zone.")
-                : t("The familiar zone card layout.")
+              t(item.description)
             }}</span>
           </label>
         </div>
