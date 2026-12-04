@@ -3,6 +3,7 @@ import { createApp, nextTick } from "vue";
 import { createPinia, setActivePinia } from "pinia";
 import piniaPluginPersistedstate from "pinia-plugin-persistedstate";
 import { useAuthStore } from "@/stores/auth";
+import { useNotesStore } from "@/stores/notes";
 import { useSettingsStore } from "@/stores/settings";
 
 /** The same setup as main.ts, so stores hydrate from localStorage. */
@@ -63,6 +64,30 @@ describe("upgrading from a release with the Classic layout", () => {
     expect(useSettingsStore().locale).toBe("es");
     expect(useSettingsStore().studioPalette).toBe("aurora");
     expect(useSettingsStore().interfaceMode).toBe("classic");
+  });
+
+  it("remembers Focus and keeps notes distinct by server, entity type and ID", async () => {
+    installPinia();
+    const settings = useSettingsStore();
+    settings.setInterfaceMode("focus");
+    const notes = useNotesStore();
+    notes.setEntityNote("house:1780", "group", "id", "  Use after 8 am  ");
+    notes.setEntityNote("house:1780", "client", "id", "Left speaker");
+    notes.setEntityNote("studio:1780", "group", "id", "Mixer");
+    await nextTick();
+
+    installPinia();
+    const restored = useNotesStore();
+    expect(useSettingsStore().interfaceMode).toBe("focus");
+    expect(restored.getEntityNote("house:1780", "group", "id")).toBe("Use after 8 am");
+    expect(restored.getEntityNote("house:1780", "client", "id")).toBe("Left speaker");
+    expect(restored.getEntityNote("studio:1780", "group", "id")).toBe("Mixer");
+    restored.setEntityNote("house:1780", "group", "id", " ");
+    await nextTick();
+
+    installPinia();
+    expect(useNotesStore().getEntityNote("house:1780", "group", "id")).toBe("");
+    expect(useNotesStore().getEntityNote("house:1780", "client", "id")).toBe("Left speaker");
   });
   it("loads settings saved with a stale viewMode", async () => {
     localStorage.setItem(

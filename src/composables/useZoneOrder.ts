@@ -25,6 +25,7 @@ export function useZoneOrder<T extends ZoneLike>(
     hiddenZoneIds: Ref<string[]> | ComputedRef<string[]>;
     showEmptyZones: Ref<boolean> | ComputedRef<boolean>;
     browserPlayerId: Ref<string | null> | ComputedRef<string | null>;
+    isManageableZone?: (zone: T) => boolean;
   }
 ) {
   const settings = useSettingsStore();
@@ -76,7 +77,7 @@ export function useZoneOrder<T extends ZoneLike>(
     });
   });
 
-  const orderedZonesForFilter = computed(() => {
+  const fullManageOrder = computed(() => {
     const all = [...zones.value];
 
     const browserGroup = all.find((z) => isBrowserZone(z));
@@ -94,6 +95,10 @@ export function useZoneOrder<T extends ZoneLike>(
     if (browserGroup) sorted.push(browserGroup);
     return sorted;
   });
+  const isManageable = options.isManageableZone ?? (() => true);
+  const orderedZonesForFilter = computed(() =>
+    fullManageOrder.value.filter(isManageable),
+  );
 
   function moveInCustomOrder(sourceId: string, targetId: string) {
     if (sourceId === targetId) return;
@@ -103,7 +108,7 @@ export function useZoneOrder<T extends ZoneLike>(
 
     let order = [...settings.customGroupOrder];
     if (order.length === 0) {
-      order = orderedZonesForFilter.value
+      order = fullManageOrder.value
         .filter((z) => !isBrowserZone(z))
         .map((z) => z.id);
     }
@@ -130,9 +135,11 @@ export function useZoneOrder<T extends ZoneLike>(
     const next = [...ordered];
     next.splice(sourceIndex, 1);
     next.splice(targetIndex, 0, dragged);
-    return next
-      .filter((z) => !isBrowserZone(z))
-      .map((z) => z.id);
+    const reordered = next.filter((z) => !isBrowserZone(z));
+    let index = 0;
+    return fullManageOrder.value
+      .filter((zone) => !isBrowserZone(zone))
+      .map((zone) => isManageable(zone) ? reordered[index++]!.id : zone.id);
   }
 
   function handleDragStart(index: number, event?: DragEvent) {

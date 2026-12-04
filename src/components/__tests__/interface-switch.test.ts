@@ -51,7 +51,13 @@ async function settle() {
 }
 
 describe("interface changes preserve browser playback", () => {
-  it.each(["classic", "studio"] as const)(
+  const playerHosts = {
+    classic: ".browser-player",
+    studio: ".st-player-host",
+    focus: ".focus-player-host",
+  } as const;
+
+  it.each(["classic", "studio", "focus"] as const)(
     "keeps one player instance when starting in %s and switching repeatedly",
     async (initial) => {
       const settings = useSettingsStore();
@@ -60,22 +66,18 @@ describe("interface changes preserve browser playback", () => {
       await vi.waitFor(() =>
         expect(
           host.querySelector(
-            initial === "studio"
-              ? '.st-player-host [data-testid="browser-player"]'
-              : '.browser-player [data-testid="browser-player"]',
+            `${playerHosts[initial]} [data-testid="browser-player"]`,
           ),
         ).not.toBeNull(),
       );
       const player = document.querySelector('[data-testid="browser-player"]');
-      for (const mode of ["studio", "classic", "studio", "classic"] as const) {
+      for (const mode of ["studio", "focus", "classic", "focus"] as const) {
         settings.setInterfaceMode(mode);
         await settle();
         await vi.waitFor(() =>
           expect(
             host.querySelector(
-              mode === "studio"
-                ? '.st-player-host [data-testid="browser-player"]'
-                : '.browser-player [data-testid="browser-player"]',
+              `${playerHosts[mode]} [data-testid="browser-player"]`,
             ),
           ).toBe(player),
         );

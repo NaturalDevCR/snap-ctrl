@@ -8,7 +8,7 @@ import { useZoneOrder } from "@/composables/useZoneOrder";
 import { getGroupDisplayName } from "@/utils/group-name";
 import { getStreamName } from "@/utils/stream-name";
 import { getStreamStatus, parsePlayState } from "@/utils/stream-status";
-import { confirmMute } from "@/utils/confirm-mute";
+import { useVisibleZoneMute } from "@/composables/useVisibleZoneMute";
 import ConnectionPanel from "@/components/ConnectionPanel.vue";
 import GroupFilterModal from "@/components/GroupFilterModal.vue";
 import AudioMatrix from "@/components/AudioMatrix.vue";
@@ -37,9 +37,6 @@ const playerHost = ref<HTMLElement | null>(null);
 watch(playerHost, (element) => emit("player-target", element), {
   flush: "post",
 });
-const canAdjustVolume = computed(() =>
-  auth.hasFeaturePermission("canAdjustVolumes"),
-);
 const { sortedZones } = useZoneOrder(
   computed(() => snapcast.filteredGroups),
   {
@@ -52,9 +49,7 @@ const playing = (group: Group) =>
   parsePlayState(getStreamStatus(snapcast.streams, group.stream_id)) ===
     "playing" && !group.muted;
 const playingCount = computed(() => sortedZones.value.filter(playing).length);
-const allMuted = computed(
-  () => sortedZones.value.length > 0 && sortedZones.value.every((g) => g.muted),
-);
+const { canAdjustVolume, allMuted, toggleMuteAll } = useVisibleZoneMute(() => sortedZones.value);
 const search = computed(() => query.value.trim().toLowerCase());
 const visibleZones = computed(() =>
   sortedZones.value.filter((g) => {
@@ -81,25 +76,6 @@ async function refresh() {
     await snapcast.getServerStatus();
   } finally {
     refreshing.value = false;
-  }
-}
-async function toggleMuteAll() {
-  if (!canAdjustVolume.value) return;
-  const mute = !allMuted.value;
-  const targetHost = snapcast.host;
-  const targetIds = new Set(sortedZones.value.map((g) => g.id));
-  if (
-    mute &&
-    !(await confirmMute("Mute all {count} visible zones?", {
-      count: targetIds.size,
-    }))
-  )
-    return;
-  if (!canAdjustVolume.value || snapcast.host !== targetHost) return;
-  // New or newly visible zones were not part of the confirmed action.
-  for (const group of sortedZones.value) {
-    if (targetIds.has(group.id) && group.muted !== mute)
-      snapcast.setGroupMute(group.id, mute);
   }
 }
 function clearFilters() {

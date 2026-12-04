@@ -11,6 +11,7 @@ import { logger } from "@/utils/logger";
 import { rangePosition } from "@/utils/volume";
 import Tooltip from "@/components/Tooltip.vue";
 import AppDialog from "@/components/AppDialog.vue";
+import EntityNote from "@/components/EntityNote.vue";
 import type { Client, Group } from "@/stores/snapcast";
 
 const props = defineProps<{
@@ -284,6 +285,13 @@ async function deleteGroup() {
           :disabled="!auth.permissions.canRenameGroups"
         />
       </div>
+
+      <EntityNote
+        v-if="props.open && props.group"
+        entity="group"
+        :entity-id="props.group.id"
+        :name="getGroupDisplayName(props.group, snapcast.streams)"
+      />
 
       <div v-if="auth.permissions.canSelectStream">
         <label

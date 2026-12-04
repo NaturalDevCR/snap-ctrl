@@ -4,6 +4,7 @@ import { ref, watch } from "vue";
 import { useSnapcastStore } from "@/stores/snapcast";
 import { useAuthStore } from "@/stores/auth";
 import AppDialog from "@/components/AppDialog.vue";
+import EntityNote from "@/components/EntityNote.vue";
 import type { Client } from "@/stores/snapcast";
 
 const props = defineProps<{
@@ -101,6 +102,12 @@ async function save() {
           :disabled="!auth.permissions.canRenameClients"
         />
       </div>
+      <EntityNote
+        v-if="props.open && props.client"
+        entity="client"
+        :entity-id="props.client.id"
+        :name="props.client.config.name || props.client.host.name"
+      />
       <div>
         <label
           class="block text-sm font-medium text-[var(--text-secondary)] mb-2"

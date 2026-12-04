@@ -230,6 +230,26 @@ describe("useZoneOrder", () => {
     moveInCustomOrder("g1", "g3");
     expect(sortedZones.value.map((z) => z.id)).toEqual(["g2", "g1", "g3"]);
   });
+
+  it("reorders allowed zones without moving zones excluded from management", () => {
+    const settings = useSettingsStore();
+    settings.setCustomGroupOrder(["alpha", "restricted", "charlie"]);
+    const zones = ref([
+      makeZone("alpha", "Alpha"),
+      makeZone("restricted", "Bravo"),
+      makeZone("charlie", "Charlie"),
+    ]);
+    const { orderedZonesForFilter, moveZoneDown } = useZoneOrder(zones, {
+      hiddenZoneIds: computed(() => settings.hiddenGroups),
+      showEmptyZones: computed(() => settings.showEmptyGroups),
+      browserPlayerId: computed(() => null),
+      isManageableZone: (zone) => zone.id !== "restricted",
+    });
+
+    expect(orderedZonesForFilter.value.map((zone) => zone.id)).toEqual(["alpha", "charlie"]);
+    moveZoneDown(0);
+    expect(settings.customGroupOrder).toEqual(["charlie", "restricted", "alpha"]);
+  });
 });
 
 describe("useZoneOrder activity priority", () => {

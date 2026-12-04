@@ -41,6 +41,19 @@ See [CHANGELOG.md](CHANGELOG.md) for the full version history, and
 [GitHub Releases](https://github.com/NaturalDevCR/snap-ctrl/releases) for
 per-release notes and downloadable builds.
 
+## Optional Focus interface
+
+Open **Settings → Interface → Focus**. The zone list shows the current source
+and playback state. Select a zone to adjust its source, volume, mute, and
+individual speakers. Phones have a **Back to zones** button in the detail view.
+**Listen** opens the browser player, and **Audio matrix** opens routing when
+enabled in settings.
+
+Select **Add note** in the zone or speaker controls. Zone settings, Speaker
+settings, and Speaker details also have notes in every interface. Notes are
+saved per server and per zone or speaker in the current browser. Clear the
+note and save it to remove it.
+
 ## Optional Studio interface
 
 Select **Studio** in the header, or open **Settings → Interface → Studio**.

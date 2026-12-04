@@ -2,6 +2,7 @@
 import { t } from "@/i18n";
 import { computed, toRef } from "vue";
 import { useSettingsStore } from "@/stores/settings";
+import { useAuthStore } from "@/stores/auth";
 import { useSnapcastStore } from "@/stores/snapcast";
 import { useZoneOrder } from "@/composables/useZoneOrder";
 import AppDialog from "@/components/AppDialog.vue";
@@ -17,6 +18,7 @@ const emit = defineEmits<{
 }>();
 
 const settings = useSettingsStore();
+const auth = useAuthStore();
 const snapcast = useSnapcastStore();
 
 const groupsRef = computed(() => snapcast.groups);
@@ -35,6 +37,7 @@ const {
   hiddenZoneIds: computed(() => settings.hiddenGroups),
   showEmptyZones: computed(() => settings.showEmptyGroups),
   browserPlayerId: computed(() => snapcast.browserPlayerId),
+  isManageableZone: (zone) => auth.isEntityAllowed("group", zone.id),
 });
 
 function getGroupName(group: Group): string {
@@ -54,7 +57,7 @@ function isHidden(groupId: string): boolean {
   >
     <div class="-m-2">
       <div
-        v-if="snapcast.groups.length === 0"
+        v-if="orderedZonesForFilter.length === 0"
         class="p-4 text-center text-[var(--text-tertiary)]"
       >
         {{ t("No zones available") }}

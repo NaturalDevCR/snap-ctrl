@@ -10,19 +10,20 @@ export interface GroupVolumeLink {
 }
 
 export type ClientSourceVolumes = Record<string, Record<string, number>>;
+export type InterfaceMode = "classic" | "studio" | "focus";
 
 export const useSettingsStore = defineStore(
   "settings",
   () => {
     const theme = ref<"light" | "dark">("dark");
     // Independent of the retired viewMode preference used by older releases.
-    const interfaceMode = ref<"classic" | "studio">("classic");
+    const interfaceMode = ref<InterfaceMode>("classic");
     const locale = ref<"en" | "es">("en");
     const studioPalette = ref<"midnight" | "ocean" | "aurora" | "ember">(
       "midnight",
     );
 
-    function setInterfaceMode(mode: "classic" | "studio") {
+    function setInterfaceMode(mode: InterfaceMode) {
       interfaceMode.value = mode;
     }
     const autoConnect = ref(true);
