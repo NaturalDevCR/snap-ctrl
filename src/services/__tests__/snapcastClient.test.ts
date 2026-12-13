@@ -169,6 +169,24 @@ describe("snapcastClient", () => {
     expect(FakeWebSocket.instances).toHaveLength(2);
   });
 
+  it("recovers a previously working connection after several minutes of proxy errors", () => {
+    vi.useFakeTimers();
+    const client = createSnapcastClient({ url: "wss://snap.example.test/jsonrpc" });
+    client.connect();
+    FakeWebSocket.instances[0]!.open();
+
+    // The proxy rejects each upgrade until Snapcast is back.
+    for (let attempt = 0; attempt < 12; attempt++) {
+      FakeWebSocket.instances.at(-1)!.close();
+      vi.advanceTimersToNextTimer();
+    }
+    expect(FakeWebSocket.instances).toHaveLength(13);
+
+    FakeWebSocket.instances.at(-1)!.open();
+    expect(client.getStatus()).toBe("connected");
+    client.disconnect();
+  });
+
   it("force-closes a socket stuck in CONNECTING after connectTimeoutMs and reports a timeout error", async () => {
     vi.useFakeTimers();
     const client = createSnapcastClient({

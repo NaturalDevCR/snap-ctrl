@@ -6,6 +6,11 @@ carries auto-generated notes with the full commit list.
 
 > **Convention**: version bumps and changelog entries go in the same PR. When you tag, you also document.
 
+### v0.13.1
+
+- **Fixed**: SnapCtrl keeps the reverse proxy's address when you retry a connection. If an older version saved the site's address with an extra `:1780` and that address fails, SnapCtrl tries the site's WebSocket and saves the working address. Browser PINs, permissions, and preferences are preserved.
+- **Fixed**: Previously working connections keep retrying after a server restart or an extended outage. A delayed close from a replaced WebSocket no longer interrupts the new connection.
+
 ### v0.13.0
 
 - **Added**: The optional **Focus** interface. Pick a zone from a searchable list to see its source, volume, mute, and speaker controls. Phones show the list and detail on separate screens. The audio matrix and browser player have dedicated views.

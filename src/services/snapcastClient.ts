@@ -4,6 +4,7 @@ export type SnapcastClientStatus = "disconnected" | "connecting" | "connected";
 
 export interface SnapcastClientOptions {
   url: string;
+  fallbackUrl?: string;
   requestTimeoutMs?: number;
   connectTimeoutMs?: number;
   maxReconnectAttempts?: number;
@@ -24,6 +25,7 @@ export interface SnapcastClient {
     handler: (status: SnapcastClientStatus, error: string | null) => void
   ): () => void;
   getStatus(): SnapcastClientStatus;
+  getConnectedUrl(): string | null;
 }
 
 const DEFAULT_REQUEST_TIMEOUT_MS = 10_000;
@@ -37,14 +39,13 @@ export function createSnapcastClient(
 ): SnapcastClient {
   const requestTimeoutMs = options.requestTimeoutMs ?? DEFAULT_REQUEST_TIMEOUT_MS;
   const connectTimeoutMs = options.connectTimeoutMs ?? DEFAULT_CONNECT_TIMEOUT_MS;
-  const maxReconnectAttempts =
-    options.maxReconnectAttempts ?? DEFAULT_MAX_RECONNECT_ATTEMPTS;
   const baseReconnectDelayMs =
     options.baseReconnectDelayMs ?? DEFAULT_BASE_RECONNECT_DELAY_MS;
   const maxReconnectDelayMs =
     options.maxReconnectDelayMs ?? DEFAULT_MAX_RECONNECT_DELAY_MS;
 
   let websocket: WebSocket | null = null;
+  let connectedUrl: string | null = null;
   let status: SnapcastClientStatus = "disconnected";
   let lastError: string | null = null;
   let requestId = 1;
@@ -71,6 +72,18 @@ export function createSnapcastClient(
     }
   }
 
+  function closeSocket() {
+    if (!websocket) return;
+    const socket = websocket;
+    websocket = null;
+    // A retired socket's delayed events must not change the current connection.
+    socket.onopen = null;
+    socket.onclose = null;
+    socket.onerror = null;
+    socket.onmessage = null;
+    socket.close();
+  }
+
   function getReconnectDelay(): number {
     return Math.min(
       baseReconnectDelayMs * Math.pow(2, reconnectAttempts),
@@ -81,6 +94,9 @@ export function createSnapcastClient(
   function scheduleReconnect() {
     if (manualDisconnect) return;
     if (reconnectTimeout) return;
+    const maxReconnectAttempts =
+      options.maxReconnectAttempts ??
+      (connectedUrl ? Infinity : DEFAULT_MAX_RECONNECT_ATTEMPTS);
     if (reconnectAttempts >= maxReconnectAttempts) {
       setStatus("disconnected", "Maximum reconnection attempts reached");
       return;
@@ -105,8 +121,12 @@ export function createSnapcastClient(
     manualDisconnect = false;
     setStatus("connecting");
 
+    // Alternate until a socket opens, then keep using the working endpoint.
+    const alternateUrl =
+      reconnectAttempts % 2 === 1 ? options.fallbackUrl : undefined;
+    const url = connectedUrl ?? alternateUrl ?? options.url;
     try {
-      websocket = new WebSocket(options.url);
+      websocket = new WebSocket(url);
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
       setStatus("disconnected", message);
@@ -120,18 +140,8 @@ export function createSnapcastClient(
     // client errors out and reconnects on a predictable schedule instead.
     connectTimeout = setTimeout(() => {
       connectTimeout = null;
-      const stalled = websocket;
-      if (stalled && stalled.readyState === WebSocket.CONNECTING) {
-        // Detach handlers before closing so the normal onclose path (which
-        // reports "Connection lost") doesn't also run for this socket —
-        // we report the timeout ourselves and drive scheduleReconnect()
-        // directly, same as any other unexpected close.
-        stalled.onopen = null;
-        stalled.onclose = null;
-        stalled.onerror = null;
-        stalled.onmessage = null;
-        stalled.close();
-        if (websocket === stalled) websocket = null;
+      if (websocket?.readyState === WebSocket.CONNECTING) {
+        closeSocket();
         setStatus("disconnected", "Connection timeout");
         scheduleReconnect();
       }
@@ -139,6 +149,7 @@ export function createSnapcastClient(
 
     websocket.onopen = () => {
       clearConnectTimeout();
+      connectedUrl = url;
       reconnectAttempts = 0;
       setStatus("connected");
     };
@@ -170,16 +181,14 @@ export function createSnapcastClient(
 
   function disconnect() {
     manualDisconnect = true;
+    connectedUrl = null;
     reconnectAttempts = 0;
     clearConnectTimeout();
     if (reconnectTimeout) {
       clearTimeout(reconnectTimeout);
       reconnectTimeout = null;
     }
-    if (websocket) {
-      websocket.close();
-      websocket = null;
-    }
+    closeSocket();
     setStatus("disconnected");
   }
 
@@ -189,7 +198,8 @@ export function createSnapcastClient(
     timeoutMs: number = requestTimeoutMs
   ): Promise<T> {
     return new Promise((resolve, reject) => {
-      if (!websocket || websocket.readyState !== WebSocket.OPEN) {
+      const socket = websocket;
+      if (!socket || socket.readyState !== WebSocket.OPEN) {
         reject(new Error("WebSocket not connected"));
         return;
       }
@@ -198,7 +208,7 @@ export function createSnapcastClient(
       const message = { id, jsonrpc: "2.0", method, ...(params && { params }) };
 
       const cleanup = () => {
-        websocket?.removeEventListener("message", messageHandler);
+        socket.removeEventListener("message", messageHandler);
         clearTimeout(timeout);
       };
 
@@ -208,6 +218,7 @@ export function createSnapcastClient(
       }, timeoutMs);
 
       const messageHandler = (event: MessageEvent) => {
+        if (websocket !== socket) return;
         let data: any;
         try {
           data = JSON.parse(event.data);
@@ -221,8 +232,8 @@ export function createSnapcastClient(
         }
       };
 
-      websocket.addEventListener("message", messageHandler);
-      websocket.send(JSON.stringify(message));
+      socket.addEventListener("message", messageHandler);
+      socket.send(JSON.stringify(message));
     });
   }
 
@@ -242,5 +253,9 @@ export function createSnapcastClient(
     return status;
   }
 
-  return { connect, disconnect, request, onEvent, onStatusChange, getStatus };
+  function getConnectedUrl() {
+    return websocket?.readyState === WebSocket.OPEN ? connectedUrl : null;
+  }
+
+  return { connect, disconnect, request, onEvent, onStatusChange, getStatus, getConnectedUrl };
 }

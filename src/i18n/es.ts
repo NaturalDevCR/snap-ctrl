@@ -115,8 +115,8 @@ export default {
   "If this UI is installed on the same machine as Snapcast, keep":
     "Si esta interfaz está instalada en el mismo equipo que Snapcast, conserva",
   "In Zone": "En la zona",
-  "Include the Snapcast JSON-RPC port. The default is":
-    "Incluye el puerto JSON-RPC de Snapcast. El predeterminado es",
+  "If you opened SnapCtrl through a reverse proxy, use this site's address.":
+    "Si abriste SnapCtrl mediante un proxy inverso, usa la dirección de este sitio.",
   "Incorrect passcode": "Código incorrecto",
   "Individual volumes": "Volúmenes individuales",
   "Initial setup": "Configuración inicial",
@@ -139,7 +139,6 @@ export default {
   "Lock Now": "Bloquear ahora",
   "MAC Address": "Dirección MAC",
   "Made with": "Hecho con",
-  "Make sure port": "Asegúrate de que el puerto",
   "Make sure your Snapcast server is running and has speakers connected.":
     "Comprueba que el servidor Snapcast esté en funcionamiento y tenga altavoces conectados.",
   Manage: "Gestionar",
@@ -257,6 +256,8 @@ export default {
   Unmute: "Activar sonido",
   "Unmute all": "Activar todo",
   "Unmute all zones": "Activar el sonido de todas las zonas",
+  "For direct connections, the default Snapcast port is 1780.":
+    "Para conexiones directas, el puerto predeterminado de Snapcast es 1780.",
   Version: "Versión",
   Volume: "Volumen",
   "Volume & speakers": "Volumen y altavoces",
@@ -279,7 +280,6 @@ export default {
   Zones: "Zonas",
   all: "todos",
   by: "por",
-  "is reachable from this browser.": "sea accesible desde este navegador.",
   linked: "vinculados",
   "linked speaker": "altavoz vinculado",
   "linked. Their volumes will adjust proportionally with the zone volume control.":
@@ -332,8 +332,7 @@ export default {
   'Permanently forget "{p0}"? This deletes its saved name, volume, and latency — it\'ll show up as a brand-new speaker if it reconnects. This cannot be undone.':
     "¿Eliminar definitivamente «{p0}»? Se perderán su nombre, volumen y latencia guardados. Si se reconecta aparecerá como un altavoz nuevo. Esta acción no se puede deshacer.",
   "Forget {p0}": "Olvidar {p0}",
-  "Snapcast did not answer on {p0}. Try another address or confirm port 1780 is open.":
-    "Snapcast no respondió en {p0}. Prueba otra dirección o comprueba que el puerto 1780 esté abierto.",
+  "Snapcast did not answer on {p0}.": "Snapcast no respondió en {p0}.",
   "Currently in {p0} — adding it here moves it out of that zone":
     "Actualmente en {p0}: al añadirlo aquí saldrá de esa zona",
   "Move {p0} up": "Subir {p0}",
