@@ -234,6 +234,24 @@ describe("snapcast store — PR 1 network hygiene", () => {
     expect(FakeWebSocket.instances).toHaveLength(2);
   });
 
+  it("ignores a delayed close from the socket replaced by a manual retry", () => {
+    const store = useSnapcastStore();
+    store.connect();
+    const previous = FakeWebSocket.instances[0]!;
+    // Browsers dispatch the close event asynchronously after close().
+    vi.spyOn(previous, "close").mockImplementation(() => {
+      previous.readyState = FakeWebSocket.CLOSING;
+    });
+
+    store.connect();
+    previous.readyState = FakeWebSocket.CLOSED;
+    previous.onclose?.({ wasClean: true, code: 1000, reason: "" });
+
+    expect(store.isConnecting).toBe(true);
+    expect(store.connectionError).toBeNull();
+    store.disconnect();
+  });
+
   it("processes responses for any id, not just id=1", async () => {
     const store = useSnapcastStore();
     useAuthStore();

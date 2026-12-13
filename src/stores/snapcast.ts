@@ -19,16 +19,18 @@ export type { Client, Group, ServerStatus, Stream };
 
 /** Default time to wait for a JSON-RPC response before giving up. */
 export const DEFAULT_REQUEST_TIMEOUT_MS = 10_000;
+export const DEFAULT_SNAPCAST_PORT = "1780";
 
 export const useSnapcastStore = defineStore(
   "snapcast",
   () => {
-    // Default to current hostname if not localhost, otherwise localhost.
-    // In HA addon mode, connect() ignores this value and builds a relative ws URL.
+    const pageAddress =
+      window.location.host + window.location.pathname.replace(/\/$/, "");
+    // In HA addon mode, connect() builds a relative WebSocket URL.
     const defaultHost =
       window.location.hostname === "localhost"
-        ? "localhost:1780"
-        : window.location.host + window.location.pathname.replace(/\/$/, "");
+        ? `localhost:${DEFAULT_SNAPCAST_PORT}`
+        : pageAddress;
     const host = ref(defaultHost);
     const isConnected = ref(false);
     const isConnecting = ref(false);
@@ -37,7 +39,6 @@ export const useSnapcastStore = defineStore(
     const clients = ref<Client[]>([]);
     const groups = ref<Group[]>([]);
     const streams = ref<Stream[]>([]);
-    const hasConnectedSuccessfully = ref(false);
 
     // Track the browser player's ID to hide its temporary group
     const browserPlayerId = ref<string | null>(
@@ -82,7 +83,6 @@ export const useSnapcastStore = defineStore(
         .replace(/^wss?:\/\//, "")
         .replace(/\/$/, "");
       if (cleanHost !== host.value) {
-        hasConnectedSuccessfully.value = false;
         // A live client's WebSocket URL is baked into its closure at
         // connect() time, so it would otherwise keep retrying the OLD
         // host forever while store.host already reports the new one —
@@ -98,36 +98,54 @@ export const useSnapcastStore = defineStore(
 
     let client: ReturnType<typeof createSnapcastClient> | null = null;
 
-    function buildWsUrl(): string {
+    function buildWsUrl(address: string): string {
       if ((window as any).__HA_SNAPCAST_HOST__) {
         const base = new URL("./jsonrpc", window.location.href);
         base.protocol = base.protocol === "https:" ? "wss:" : "ws:";
         return base.toString();
       }
       const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
-      return `${protocol}//${host.value}/jsonrpc`;
+      return `${protocol}//${address}/jsonrpc`;
     }
 
     function connect() {
       if (client) {
         client.disconnect();
       }
-      client = createSnapcastClient({ url: buildWsUrl() });
+      // Older connection forms could save :1780 after the site's host or
+      // path. Try the site too, while honoring a working explicit port.
+      const legacySuffix = `:${DEFAULT_SNAPCAST_PORT}`;
+      const legacyProxyAddresses = [
+        `${pageAddress}${legacySuffix}`,
+        `${pageAddress}/${legacySuffix}`,
+        `${window.location.hostname}${legacySuffix}`,
+      ];
+      const fallbackUrl =
+        !(window as any).__HA_SNAPCAST_HOST__ &&
+        host.value !== pageAddress &&
+        legacyProxyAddresses.includes(host.value)
+          ? buildWsUrl(pageAddress)
+          : undefined;
+      const nextClient = createSnapcastClient({
+        url: buildWsUrl(host.value),
+        fallbackUrl,
+      });
+      client = nextClient;
 
-      client.onStatusChange((status, error) => {
+      nextClient.onStatusChange((status, error) => {
         isConnecting.value = status === "connecting";
         isConnected.value = status === "connected";
         connectionError.value = error;
         if (status === "connected") {
-          hasConnectedSuccessfully.value = true;
+          if (fallbackUrl && nextClient.getConnectedUrl() === fallbackUrl) {
+            host.value = pageAddress;
+          }
           getServerStatus();
         }
       });
 
-      client.onEvent((data) => handleMessage(data));
-
-      hasConnectedSuccessfully.value = false;
-      client.connect();
+      nextClient.onEvent(handleMessage);
+      nextClient.connect();
     }
 
     function disconnect() {
@@ -665,6 +683,7 @@ export const useSnapcastStore = defineStore(
 
     return {
       host,
+      pageAddress,
       browserPlayerId,
       isConnected,
       isConnecting,

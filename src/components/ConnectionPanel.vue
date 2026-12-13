@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { t } from "@/i18n";
 import { ref, computed } from "vue";
-import { useSnapcastStore } from "@/stores/snapcast";
+import { DEFAULT_SNAPCAST_PORT, useSnapcastStore } from "@/stores/snapcast";
 import { useSettingsStore } from "@/stores/settings";
 
 defineProps<{
@@ -10,8 +10,6 @@ defineProps<{
 
 const snapcast = useSnapcastStore();
 const settings = useSettingsStore();
-
-const DEFAULT_PORT = "1780";
 
 /** True if `value` already has an explicit :port — a bare hostname/IPv4
  * ("192.168.1.42"), a "host:port" pair, or a bracketed IPv6 with port
@@ -28,12 +26,18 @@ function looksLikeBareIPv6(value: string): boolean {
   return !value.startsWith("[") && (value.match(/:/g) || []).length >= 2;
 }
 
-/** Most people type "192.168.1.42" and never notice the help text calling
- * out the port — they just get a generic "did not answer" error with no
- * clue why. Fill in the documented default instead of making them guess. */
+/** Only infer the Snapcast port for a bare direct address. */
 function withDefaultPort(value: string): string {
-  if (hasExplicitPort(value) || looksLikeBareIPv6(value)) return value;
-  return `${value}:${DEFAULT_PORT}`;
+  if (
+    (!isLoopbackHost(value) &&
+      value.toLowerCase() === window.location.host.toLowerCase()) ||
+    value.includes("/") ||
+    hasExplicitPort(value) ||
+    looksLikeBareIPv6(value)
+  ) {
+    return value;
+  }
+  return `${value}:${DEFAULT_SNAPCAST_PORT}`;
 }
 
 const hostInput = ref(snapcast.host);
@@ -104,21 +108,18 @@ const connectionFormMessage = computed(() => {
     );
   }
   return t(
-    "Snapcast did not answer on {p0}. Try another address or confirm port 1780 is open.",
+    "Snapcast did not answer on {p0}.",
     { p0: snapcast.host },
   );
 });
 
 const hostSuggestions = computed(() => {
-  // Recent servers actually used from this browser are more useful than
-  // generic guesses, so they're offered first.
-  const suggestions = new Set<string>(settings.recentHosts);
-  const pageHostname = window.location.hostname;
-
-  if (pageHostname && !isLoopbackHost(pageHostname)) {
-    suggestions.add(`${pageHostname}:1780`);
+  const suggestions = new Set<string>();
+  if (!isLoopbackHost(window.location.hostname)) {
+    suggestions.add(snapcast.pageAddress);
   }
 
+  for (const host of settings.recentHosts) suggestions.add(host);
   suggestions.add("localhost:1780");
   suggestions.add("snapcast.local:1780");
 
@@ -126,9 +127,14 @@ const hostSuggestions = computed(() => {
 });
 
 function updateHost() {
+  if (haSnapcastInfo) {
+    snapcast.connect();
+    return;
+  }
+
   const rawHost = hostInput.value.trim();
 
-  if (!haSnapcastInfo && !rawHost) {
+  if (!rawHost) {
     connectHostError.value = "Enter an IP address or hostname to continue.";
     return;
   }
@@ -286,9 +292,7 @@ function useHostSuggestion(host: string) {
               id="snapcast-host-help"
               class="mt-2 text-sm leading-6 text-[var(--text-tertiary)]"
             >
-              {{ t("Include the Snapcast JSON-RPC port. The default is") }}
-              <span class="font-mono text-[var(--text-secondary)]"> 1780 </span
-              >.
+              {{ t("For direct connections, the default Snapcast port is 1780.") }}
             </p>
             <p
               v-if="connectHostError"
@@ -385,9 +389,7 @@ function useHostSuggestion(host: string) {
             3
           </span>
           <p class="text-sm leading-6 text-[var(--text-secondary)]">
-            {{ t("Make sure port") }}
-            <span class="font-mono text-[var(--text-primary)]">1780</span>
-            {{ t("is reachable from this browser.") }}
+            {{ t("If you opened SnapCtrl through a reverse proxy, use this site's address.") }}
           </p>
         </div>
       </div>
