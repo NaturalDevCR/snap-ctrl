@@ -89,6 +89,34 @@ export interface ServerStatusResult {
   server?: ServerStatus["server"];
 }
 
+export interface ActivityActor {
+  ip?: string | null;
+  transport?: string;
+  user_agent?: string;
+  controller_name?: string;
+  client_id?: string;
+  username?: string;
+}
+
+export interface ActivityEvent {
+  id: number;
+  timestamp_ms: number;
+  method: string;
+  target_type: "client" | "group";
+  target_id: string;
+  actor: ActivityActor;
+  before: unknown;
+  after: unknown;
+}
+
+/** Result of Server.GetActivityLog, available in newer Snapservers. */
+export interface ActivityLogResult {
+  events: ActivityEvent[];
+  has_more: boolean;
+  oldest_id: number | null;
+  latest_id: number | null;
+}
+
 interface Notification<M extends string, P> {
   jsonrpc: "2.0";
   method: M;

@@ -18,6 +18,7 @@ export interface AuthPermissions {
   showCreateGroup: boolean;
   showBrowserPlayer: boolean;
   showAudioMatrix: boolean;
+  showActivityLog: boolean;
 
   // Entity permissions (empty arrays = all allowed)
   allowedGroups: string[];
@@ -45,6 +46,7 @@ export const useAuthStore = defineStore(
       showCreateGroup: true,
       showBrowserPlayer: true,
       showAudioMatrix: false,
+      showActivityLog: false,
       allowedGroups: [],
       allowedSources: [],
       allowedClients: [],
@@ -62,6 +64,13 @@ export const useAuthStore = defineStore(
     );
     const canShowAudioMatrix = computed(
       () => permissions.value.showAudioMatrix === true && !isLocked.value,
+    );
+    // The log lists every device that changed something, so passcode users
+    // must allow it explicitly.
+    const canShowActivityLog = computed(
+      () =>
+        !isLocked.value &&
+        (!isAuthEnabled.value || permissions.value.showActivityLog === true),
     );
     const audioMatrixOpen = ref(false);
     watch(
@@ -206,6 +215,7 @@ export const useAuthStore = defineStore(
         showCreateGroup: true,
         showBrowserPlayer: true,
         showAudioMatrix: false,
+        showActivityLog: false,
         allowedGroups: [],
         allowedSources: [],
         allowedClients: [],
@@ -241,6 +251,7 @@ export const useAuthStore = defineStore(
       isAuthenticated,
       requiresSetup,
       canShowAudioMatrix,
+      canShowActivityLog,
       audioMatrixOpen,
 
       // Methods

@@ -205,6 +205,23 @@ This project was developed with the assistance of advanced AI coding agents (Gem
 
 MIT
 
+## Snapcast beta features
+
+**Settings → Snapcast beta features** has three independent options, saved in
+each browser:
+
+- **Use speaker ID as name** (on): shows the ID set with `snapclient --hostID`
+  when a speaker has no saved name. This works with any Snapcast server.
+- **Activity log** (on): adds **Activity** to Server Information. It needs a
+  server with `Server.GetActivityLog`, proposed in
+  [snapcast#1580](https://github.com/snapcast/snapcast/pull/1580) and included
+  in the [NaturalDevCR beta](https://github.com/NaturalDevCR/snapcast/releases).
+- **Identify this device** (off): adds a name you choose to the changes made
+  from this browser. The server does not verify these names.
+
+SnapCtrl checks for support in the background. On other servers the activity
+features stay hidden and all controls work as before.
+
 ## Language, palettes and app icon
 
 Choose **Settings → Language** to switch between **English** and **Español**.

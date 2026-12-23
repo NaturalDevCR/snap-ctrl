@@ -404,4 +404,40 @@ export default {
   "Save note": "Guardar nota",
   "Saved in this browser.": "Se guarda en este navegador.",
   "Could not save the note in this browser.": "No se pudo guardar la nota en este navegador.",
+  "Snapcast beta features": "Funciones de Snapcast beta",
+  "This server supports the activity log.":
+    "Este servidor admite el registro de actividad.",
+  "The activity log is not available on this server. Everything else works normally.":
+    "El registro de actividad no está disponible en este servidor. Todo lo demás funciona con normalidad.",
+  "Use speaker ID as name": "Usar el ID del altavoz como nombre",
+  "Shows the ID set with --hostID when a speaker has no saved name.":
+    "Muestra el ID configurado con --hostID si el altavoz no tiene un nombre guardado.",
+  "Activity log": "Registro de actividad",
+  "Shows who changed what in Server Information.":
+    "Muestra quién cambió qué en Información del servidor.",
+  "Identify this device": "Identificar este dispositivo",
+  "Adds a name to the changes made from this browser.":
+    "Añade un nombre a los cambios hechos desde este navegador.",
+  "Device name": "Nombre del dispositivo",
+  "Kitchen tablet": "Tableta de la cocina",
+  "Anyone who can read the activity log can see this name.":
+    "Cualquiera que pueda leer el registro de actividad verá este nombre.",
+  "Allow the activity log": "Permitir el registro de actividad",
+  Activity: "Actividad",
+  "Loading activity...": "Cargando actividad...",
+  "Could not load the activity log.":
+    "No se pudo cargar el registro de actividad.",
+  "Could not update the activity log. Trying again...":
+    "No se pudo actualizar el registro de actividad. Reintentando...",
+  "No activity yet": "Aún no hay actividad",
+  "Show more": "Mostrar más",
+  "Device names are reported by each app and are not verified.":
+    "Cada aplicación indica el nombre de su dispositivo; no está verificado.",
+  "Unknown device": "Dispositivo desconocido",
+  "{browser} on {system}": "{browser} en {system}",
+  "Volume and mute": "Volumen y silencio",
+  "Zone speakers": "Altavoces de la zona",
+  "Speaker removed": "Altavoz eliminado",
+  "{percent}%, muted": "{percent}%, silenciado",
+  "Sound on": "Con sonido",
 } as const;

@@ -124,6 +124,24 @@
           </div>
         </div>
       </div>
+
+      <button
+        v-if="canShowActivity"
+        type="button"
+        class="w-full min-h-11 flex items-center justify-between p-3 bg-[var(--surface-2)] rounded-lg border border-[var(--border)] hover:bg-[var(--surface-3)] transition-colors"
+        @click="showActivity"
+      >
+        <span
+          class="flex items-center gap-2 font-medium text-[var(--text-primary)]"
+        >
+          <span class="mdi mdi-history text-lg" aria-hidden="true"></span>
+          {{ t("Activity") }}
+        </span>
+        <span
+          class="mdi mdi-chevron-right text-[var(--text-tertiary)]"
+          aria-hidden="true"
+        ></span>
+      </button>
     </div>
     <div
       v-else
@@ -150,6 +168,8 @@
 import { t } from "@/i18n";
 import { computed } from "vue";
 import { useSnapcastStore } from "@/stores/snapcast";
+import { useSettingsStore } from "@/stores/settings";
+import { useAuthStore } from "@/stores/auth";
 import AppDialog from "@/components/AppDialog.vue";
 
 const props = defineProps<{
@@ -158,9 +178,18 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   (e: "close"): void;
+  (e: "activity"): void;
 }>();
 
 const snapcast = useSnapcastStore();
+const settings = useSettingsStore();
+const auth = useAuthStore();
+const canShowActivity = computed(
+  () =>
+    settings.activityLogEnabled &&
+    snapcast.activityLogSupported &&
+    auth.canShowActivityLog,
+);
 
 const serverInfo = computed(() => snapcast.serverStatus);
 const groupsCount = computed(() => snapcast.groups.length);
@@ -177,6 +206,11 @@ const displayIp = computed(() => {
   const connectedHost = snapcast.host.split(":")[0];
   return connectedHost;
 });
+
+function showActivity() {
+  emit("close");
+  emit("activity");
+}
 
 function close() {
   emit("close");

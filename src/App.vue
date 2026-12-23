@@ -295,10 +295,16 @@
         :open="createGroupModal.open"
         @close="closeCreateGroup"
       />
+
+      <ActivityLog :open="showActivity" @close="showActivity = false" />
     </template>
 
     <!-- Server Info Modal -->
-    <ServerInfo :is-open="showServerInfo" @close="showServerInfo = false" />
+    <ServerInfo
+      :is-open="showServerInfo"
+      @close="showServerInfo = false"
+      @activity="showActivity = true"
+    />
 
     <!-- End Main App UI -->
   </div>
@@ -334,6 +340,7 @@ import CreateGroupModal from "@/components/CreateGroupModal.vue";
 import SetupPasscode from "@/components/SetupPasscode.vue";
 import PermissionsConfig from "@/components/PermissionsConfig.vue";
 import UnlockPrompt from "@/components/UnlockPrompt.vue";
+import ActivityLog from "@/components/ActivityLog.vue";
 import ServerInfo from "@/components/ServerInfo.vue";
 import pkg from "../package.json";
 import "@/components/studio/studio.css";
@@ -410,6 +417,13 @@ watch(
 
 // UI State
 const showServerInfo = ref(false);
+const showActivity = ref(false);
+watch(
+  () => auth.canShowActivityLog,
+  (allowed) => {
+    if (!allowed) showActivity.value = false;
+  },
+);
 
 // Setup flow state
 const showingPasscodeSetup = ref(false);

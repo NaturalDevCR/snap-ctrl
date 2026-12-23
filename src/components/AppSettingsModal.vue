@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { t } from "@/i18n";
-import { ref, watch } from "vue";
+import { computed, ref, watch } from "vue";
 import { useSnapcastStore } from "@/stores/snapcast";
 import { useSettingsStore, type InterfaceMode } from "@/stores/settings";
 import { useAuthStore } from "@/stores/auth";
@@ -26,6 +26,10 @@ const interfaces = {
   studio: { label: "Studio", icon: "mdi-waveform", description: "Compact controls for every zone." },
   focus: { label: "Focus", icon: "mdi-view-list-outline", description: "A zone list with controls for one zone at a time." },
 } satisfies Record<InterfaceMode, { label: string; icon: string; description: string }>;
+
+const wantsActivitySupport = computed(
+  () => settings.activityLogEnabled || settings.identifyDevice,
+);
 
 const hostInput = ref("");
 
@@ -340,6 +344,115 @@ function lockNow() {
             />
             <p class="mt-1 text-xs text-[var(--text-tertiary)]">
               {{ t("Higher values provide more precision at low volumes.") }}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="pt-4 border-t border-[var(--border)]">
+        <h4 class="text-sm font-medium text-[var(--text-primary)] mb-1">
+          {{ t("Snapcast beta features") }}
+        </h4>
+        <p
+          v-if="snapcast.isConnected && wantsActivitySupport"
+          class="mb-3 text-xs text-[var(--text-tertiary)]"
+          role="status"
+        >
+          {{
+            snapcast.activityLogSupported
+              ? t("This server supports the activity log.")
+              : t(
+                  "The activity log is not available on this server. Everything else works normally.",
+                )
+          }}
+        </p>
+        <div class="space-y-3">
+          <label
+            class="flex items-center justify-between gap-4 p-3 bg-[var(--surface-2)] rounded-lg border border-[var(--border)] cursor-pointer"
+          >
+            <span>
+              <span class="block font-medium text-[var(--text-primary)]">{{
+                t("Use speaker ID as name")
+              }}</span>
+              <span class="block text-xs text-[var(--text-tertiary)]">{{
+                t(
+                  "Shows the ID set with --hostID when a speaker has no saved name.",
+                )
+              }}</span>
+            </span>
+            <span class="relative inline-flex items-center shrink-0">
+              <input
+                v-model="settings.useHostIdName"
+                type="checkbox"
+                class="sr-only"
+              />
+              <span class="app-toggle"></span>
+            </span>
+          </label>
+
+          <label
+            class="flex items-center justify-between gap-4 p-3 bg-[var(--surface-2)] rounded-lg border border-[var(--border)] cursor-pointer"
+          >
+            <span>
+              <span class="block font-medium text-[var(--text-primary)]">{{
+                t("Activity log")
+              }}</span>
+              <span class="block text-xs text-[var(--text-tertiary)]">{{
+                t(
+                  "Shows who changed what in Server Information.",
+                )
+              }}</span>
+            </span>
+            <span class="relative inline-flex items-center shrink-0">
+              <input
+                v-model="settings.activityLogEnabled"
+                type="checkbox"
+                class="sr-only"
+              />
+              <span class="app-toggle"></span>
+            </span>
+          </label>
+
+          <label
+            class="flex items-center justify-between gap-4 p-3 bg-[var(--surface-2)] rounded-lg border border-[var(--border)] cursor-pointer"
+          >
+            <span>
+              <span class="block font-medium text-[var(--text-primary)]">{{
+                t("Identify this device")
+              }}</span>
+              <span class="block text-xs text-[var(--text-tertiary)]">{{
+                t(
+                  "Adds a name to the changes made from this browser.",
+                )
+              }}</span>
+            </span>
+            <span class="relative inline-flex items-center shrink-0">
+              <input
+                v-model="settings.identifyDevice"
+                type="checkbox"
+                class="sr-only"
+              />
+              <span class="app-toggle"></span>
+            </span>
+          </label>
+
+          <div v-if="settings.identifyDevice">
+            <label
+              for="device-name"
+              class="block text-sm font-medium text-[var(--text-secondary)] mb-1"
+              >{{ t("Device name") }}</label
+            >
+            <input
+              id="device-name"
+              v-model="settings.deviceName"
+              type="text"
+              maxlength="128"
+              autocomplete="off"
+              :placeholder="t('Kitchen tablet')"
+              class="w-full min-h-11 px-3 py-2 bg-[var(--surface-2)] border border-[var(--border)] rounded-lg text-[var(--text-primary)]"
+            />
+            <p class="mt-1 text-xs text-[var(--text-tertiary)]">
+              {{ t("Anyone who can read the activity log can see this name.") }}
             </p>
           </div>
         </div>
