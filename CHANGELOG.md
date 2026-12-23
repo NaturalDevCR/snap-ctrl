@@ -6,7 +6,7 @@ carries auto-generated notes with the full commit list.
 
 > **Convention**: version bumps and changelog entries go in the same PR. When you tag, you also document.
 
-### Unreleased
+### v0.14.0
 
 - **Added**: Speakers without a saved name show the ID set with `snapclient --hostID`. SnapCtrl ignores IDs that look generated, such as MAC addresses and UUIDs. Turn off **Use speaker ID as name** in Application Settings to show hostnames instead.
 - **Added**: An **Activity** view in Server Information shows recent changes, their previous and new values, and the device behind them. It appears only when the Snapcast server supports `Server.GetActivityLog`. With a passcode enabled, it also needs the new **Allow the activity log** permission.
