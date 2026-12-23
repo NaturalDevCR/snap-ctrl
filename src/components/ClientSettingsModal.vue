@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { t } from "@/i18n";
+import { getClientDisplayName } from "@/utils/client-name";
 import { ref, watch } from "vue";
 import { useSnapcastStore } from "@/stores/snapcast";
 import { useAuthStore } from "@/stores/auth";
@@ -22,6 +23,7 @@ const snapcast = useSnapcastStore();
 const auth = useAuthStore();
 
 const name = ref("");
+const initialName = ref("");
 const latency = ref(0);
 const clientId = ref<string | null>(null);
 
@@ -30,6 +32,7 @@ watch(
   (isOpen) => {
     if (isOpen && props.client) {
       name.value = props.client.config.name ?? "";
+      initialName.value = name.value;
       latency.value = props.client.config.latency;
       clientId.value = props.client.id;
     }
@@ -45,7 +48,8 @@ function isClientConnected(id: string | null): boolean {
 async function deleteClient() {
   if (!clientId.value) return;
   const id = clientId.value;
-  const displayName = name.value || id;
+  const displayName =
+    name.value || (props.client ? getClientDisplayName(props.client) : id);
   if (
     !window.confirm(
       t(
@@ -68,7 +72,11 @@ async function deleteClient() {
 async function save() {
   if (!clientId.value) return;
   try {
-    await snapcast.setClientName(clientId.value, name.value);
+    // The server may report the speaker's ID as its default name. Sending it
+    // back would save that default as a custom name.
+    if (name.value !== initialName.value) {
+      await snapcast.setClientName(clientId.value, name.value);
+    }
     // v-model.number turns an emptied/invalid field into NaN, which
     // JSON.stringify silently sends as `null` — clamp to a safe integer
     // instead of shipping a malformed RPC param.
@@ -106,7 +114,7 @@ async function save() {
         v-if="props.open && props.client"
         entity="client"
         :entity-id="props.client.id"
-        :name="props.client.config.name || props.client.host.name"
+        :name="getClientDisplayName(props.client)"
       />
       <div>
         <label

@@ -4,6 +4,7 @@ import { useSnapcastStore } from "@/stores/snapcast";
 import { useSettingsStore } from "@/stores/settings";
 import { useAuthStore } from "@/stores/auth";
 import { getGroupDisplayName } from "@/utils/group-name";
+import { getClientDisplayName } from "@/utils/client-name";
 import { getStreamName } from "@/utils/stream-name";
 import {
   getStreamStatus,
@@ -249,7 +250,7 @@ export function useZoneControls(group: () => Group) {
   }
 
   function speakerName(client: Client) {
-    return client.config.name || client.host.name;
+    return getClientDisplayName(client);
   }
 
   return {

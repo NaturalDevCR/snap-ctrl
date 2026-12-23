@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { t } from "@/i18n";
+import { getClientDisplayName } from "@/utils/client-name";
 import { computed, ref, watch } from "vue";
 import { useSnapcastStore, type Client, type Group } from "@/stores/snapcast";
 import { useSettingsStore } from "@/stores/settings";
@@ -60,7 +61,7 @@ const visibleZones = computed(() =>
       streams,
     );
     const matchesSearch =
-      `${name} ${getStreamName(streams.find((s) => s.id === g.stream_id))} ${speakers.map((c) => c.config.name || c.host.name).join(" ")}`
+      `${name} ${getStreamName(streams.find((s) => s.id === g.stream_id))} ${speakers.map(getClientDisplayName).join(" ")}`
         .toLowerCase()
         .includes(search.value);
     return (

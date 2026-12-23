@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { t } from "@/i18n";
+import { getClientDisplayName } from "@/utils/client-name";
 import { computed } from "vue";
 import { formatLastSeen } from "@/utils/last-seen";
 import AppDialog from "@/components/AppDialog.vue";
@@ -17,7 +18,7 @@ const emit = defineEmits<{
 
 const displayName = computed(() => {
   if (!props.client) return "";
-  return props.client.config.name || props.client.host.name;
+  return getClientDisplayName(props.client);
 });
 
 const status = computed(() =>

@@ -3,6 +3,7 @@ import { computed, nextTick, ref, useTemplateRef, watch } from "vue";
 import { countLabel, t } from "@/i18n";
 import { useAuthStore } from "@/stores/auth";
 import { useSettingsStore } from "@/stores/settings";
+import { getClientDisplayName } from "@/utils/client-name";
 import { useSnapcastStore, type Client, type Group } from "@/stores/snapcast";
 import { useZoneOrder } from "@/composables/useZoneOrder";
 import { useVisibleZoneMute } from "@/composables/useVisibleZoneMute";
@@ -101,7 +102,7 @@ const matches = computed(() => {
     [
       zone.name,
       zone.sourceName,
-      ...zone.speakers.map((client) => client.config.name || client.host.name),
+      ...zone.speakers.map(getClientDisplayName),
     ].some((name) => name.toLocaleLowerCase(settings.locale).includes(search)),
   );
 });

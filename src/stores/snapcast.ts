@@ -1,12 +1,14 @@
 import { t } from "@/i18n";
 import { defineStore } from "pinia";
-import { ref, computed } from "vue";
+import { ref, computed, watch } from "vue";
 import { useAuthStore } from "./auth";
 import { useSettingsStore } from "./settings";
 import { useNotificationStore } from "./notification";
 import { logger } from "@/utils/logger";
 import { createSnapcastClient } from "@/services/snapcastClient";
+import { cleanControllerName, RECORDED_METHODS } from "@/utils/activity";
 import type {
+  ActivityLogResult,
   Client,
   Group,
   ServerStatus,
@@ -39,6 +41,8 @@ export const useSnapcastStore = defineStore(
     const clients = ref<Client[]>([]);
     const groups = ref<Group[]>([]);
     const streams = ref<Stream[]>([]);
+    // Older servers do not have Server.GetActivityLog.
+    const activityLogSupported = ref(false);
 
     // Track the browser player's ID to hide its temporary group
     const browserPlayerId = ref<string | null>(
@@ -140,7 +144,9 @@ export const useSnapcastStore = defineStore(
           if (fallbackUrl && nextClient.getConnectedUrl() === fallbackUrl) {
             host.value = pageAddress;
           }
-          getServerStatus();
+          getServerStatus().then(() => detectActivityLog());
+        } else {
+          activityLogSupported.value = false;
         }
       });
 
@@ -154,6 +160,37 @@ export const useSnapcastStore = defineStore(
       isConnected.value = false;
       isConnecting.value = false;
       connectionError.value = null;
+      activityLogSupported.value = false;
+    }
+
+    /** Check in the background; a failure only leaves the features hidden. */
+    async function detectActivityLog() {
+      const current = client;
+      if (!current || !isConnected.value || activityLogSupported.value) return;
+      if (!settings.activityLogEnabled && !settings.identifyDevice) return;
+      let supported = false;
+      try {
+        const result = await getActivityLog(0, 1);
+        supported = Array.isArray(result?.events);
+      } catch {
+        logger.debug("[SnapCtrl] Activity log is not available");
+      }
+      if (client === current && isConnected.value) {
+        activityLogSupported.value = supported;
+      }
+    }
+
+    watch(
+      () => [settings.activityLogEnabled, settings.identifyDevice],
+      () => detectActivityLog(),
+    );
+
+    /** Changes after the given event ID, oldest first. */
+    function getActivityLog(
+      afterId = 0,
+      limit = 1000,
+    ): Promise<ActivityLogResult> {
+      return sendRequest("Server.GetActivityLog", { after_id: afterId, limit });
     }
 
     function sendRequest(
@@ -163,6 +200,14 @@ export const useSnapcastStore = defineStore(
     ): Promise<any> {
       if (!client) {
         return Promise.reject(new Error("WebSocket not connected"));
+      }
+      if (
+        activityLogSupported.value &&
+        settings.identifyDevice &&
+        RECORDED_METHODS.has(method)
+      ) {
+        const name = cleanControllerName(settings.deviceName);
+        if (name) params = { ...params, controller_name: name };
       }
       return client.request(method, params, timeoutMs);
     }
@@ -692,6 +737,8 @@ export const useSnapcastStore = defineStore(
       clients,
       groups,
       streams,
+      activityLogSupported,
+      getActivityLog,
       filteredGroups,
       filteredStreams,
       filteredClients,

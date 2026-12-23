@@ -1,14 +1,12 @@
 import { t } from "@/i18n";
 import { getStreamName } from "./stream-name";
+import { getClientLabel, type NamedClient } from "./client-name";
 
 export interface GroupLike {
   id: string;
   name?: string | null;
   stream_id?: string;
-  clients?: Array<{
-    config?: { name?: string | null };
-    host?: { name?: string };
-  }>;
+  clients?: NamedClient[];
 }
 
 export interface StreamLike {
@@ -35,8 +33,8 @@ export function getGroupDisplayName(
 
   if (group.clients && group.clients.length > 0) {
     const first = group.clients[0];
-    if (first?.config?.name)
-      return t("{name} Zone", { name: first.config.name });
+    const name = first && getClientLabel(first);
+    if (name) return t("{name} Zone", { name });
     return t("{count} Speakers", { count: group.clients.length });
   }
 

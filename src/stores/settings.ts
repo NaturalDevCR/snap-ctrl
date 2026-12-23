@@ -30,6 +30,11 @@ export const useSettingsStore = defineStore(
     const showDisconnectedClients = ref(false);
     const showEmptyGroups = ref(true);
     const volumeStep = ref(1);
+    // Optional features of newer Snapcast servers.
+    const useHostIdName = ref(true);
+    const activityLogEnabled = ref(true);
+    const identifyDevice = ref(false);
+    const deviceName = ref("");
     const hiddenGroups = ref<string[]>([]);
     // Group volume control links: which clients are linked to group volume
     const groupVolumeLinks = ref<Record<string, GroupVolumeLink>>({});
@@ -237,6 +242,10 @@ export const useSettingsStore = defineStore(
       showDisconnectedClients,
       showEmptyGroups,
       volumeStep,
+      useHostIdName,
+      activityLogEnabled,
+      identifyDevice,
+      deviceName,
       hiddenGroups,
       groupVolumeLinks,
       setTheme,
@@ -279,6 +288,10 @@ export const useSettingsStore = defineStore(
         "showDisconnectedClients",
         "showEmptyGroups",
         "volumeStep",
+        "useHostIdName",
+        "activityLogEnabled",
+        "identifyDevice",
+        "deviceName",
         "hiddenGroups",
         "groupVolumeLinks",
         "customGroupOrder",

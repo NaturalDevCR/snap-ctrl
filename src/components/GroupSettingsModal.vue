@@ -2,6 +2,7 @@
 import { confirmSourceChange } from "@/utils/confirm-source";
 import { getGroupDisplayName } from "@/utils/group-name";
 import { t } from "@/i18n";
+import { getClientDisplayName } from "@/utils/client-name";
 import { computed, ref, watch } from "vue";
 import { useSnapcastStore } from "@/stores/snapcast";
 import { useSettingsStore } from "@/stores/settings";
@@ -477,7 +478,7 @@ async function deleteGroup() {
                   "
                 ></span>
                 <span class="break-words min-w-0">
-                  {{ c.config.name || c.host.name }}
+                  {{ getClientDisplayName(c) }}
                 </span>
                 <span
                   v-if="!c.connected"

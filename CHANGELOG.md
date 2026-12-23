@@ -6,6 +6,13 @@ carries auto-generated notes with the full commit list.
 
 > **Convention**: version bumps and changelog entries go in the same PR. When you tag, you also document.
 
+### v0.14.0
+
+- **Added**: Speakers without a saved name show the ID set with `snapclient --hostID`. SnapCtrl ignores IDs that look generated, such as MAC addresses and UUIDs. Turn off **Use speaker ID as name** in Application Settings to show hostnames instead.
+- **Added**: An **Activity** view in Server Information shows recent changes, their previous and new values, and the device behind them. It appears only when the Snapcast server supports `Server.GetActivityLog`. With a passcode enabled, it also needs the new **Allow the activity log** permission.
+- **Added**: **Identify this device** adds a name you choose to the changes made from this browser. It is off by default.
+- **Fixed**: Saving a speaker's latency no longer saves its default name as a custom name.
+
 ### v0.13.1
 
 - **Fixed**: SnapCtrl keeps the reverse proxy's address when you retry a connection. If an older version saved the site's address with an extra `:1780` and that address fails, SnapCtrl tries the site's WebSocket and saves the working address. Browser PINs, permissions, and preferences are preserved.

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { t } from "@/i18n";
+import { getClientDisplayName } from "@/utils/client-name";
 import { ref, computed, watch } from "vue";
 import { useSnapcastStore } from "@/stores/snapcast";
 import { getStreamName } from "@/utils/stream-name";
@@ -138,7 +139,7 @@ async function createGroup() {
               ></span>
               <span
                 class="font-medium text-[var(--text-secondary)] truncate min-w-0"
-                >{{ c.config.name || c.host.name }}</span
+                >{{ getClientDisplayName(c) }}</span
               >
               <span
                 v-if="!c.connected"

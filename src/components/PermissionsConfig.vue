@@ -254,6 +254,22 @@
                 <div class="app-toggle"></div>
               </div>
             </label>
+
+            <label
+              class="flex items-center justify-between p-3 bg-[var(--surface-2)] rounded-lg border border-[var(--border)] cursor-pointer hover:bg-[var(--surface-3)] transition-colors"
+            >
+              <span class="font-medium text-[var(--text-primary)]">{{
+                t("Allow the activity log")
+              }}</span>
+              <div class="relative inline-flex items-center">
+                <input
+                  v-model="localPermissions.showActivityLog"
+                  type="checkbox"
+                  class="sr-only"
+                />
+                <div class="app-toggle"></div>
+              </div>
+            </label>
           </div>
         </div>
 
@@ -379,7 +395,7 @@
                     class="w-4 h-4 text-blue-600 bg-[var(--surface-2)] border-[var(--toggle-off)] rounded focus:ring-blue-500 dark:focus:ring-blue-600 ring-offset-[var(--surface-2)] focus:ring-2"
                   />
                   <span class="text-sm text-[var(--text-primary)]">{{
-                    client.config.name || client.host.name
+                    client.name
                   }}</span>
                 </label>
                 <div
@@ -416,6 +432,7 @@
 
 <script setup lang="ts">
 import { t } from "@/i18n";
+import { getClientDisplayName } from "@/utils/client-name";
 import { ref, computed } from "vue";
 import { useSnapcastStore } from "@/stores/snapcast";
 import type { AuthPermissions } from "@/stores/auth";
@@ -468,8 +485,7 @@ const availableSources = computed(() => {
 const availableClients = computed(() => {
   return snapcast.clients.map((c) => ({
     id: c.id,
-    config: { name: c.config.name },
-    host: { name: c.host.name },
+    name: getClientDisplayName(c),
   }));
 });
 

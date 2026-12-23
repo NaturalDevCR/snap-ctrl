@@ -1,6 +1,6 @@
 FROM nginx:alpine
 
-ARG BUILD_VERSION=0.13.1
+ARG BUILD_VERSION=0.14.0
 
 RUN apk add --no-cache jq curl unzip \
     && mkdir -p /var/www/html \
